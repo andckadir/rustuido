@@ -1,19 +1,19 @@
 use ratatui::widgets::ListState;
 
-use crate::app::TaskList::{Close, Open};
+use crate::app::SideBar::{Closed, Opened};
 
 pub struct App {
-    pub task_list: TaskList,
-    pub notebook: NoteBook,
+    pub sidebar: SideBar,
+    pub notebook: TextArea,
     pub list_state: ListState,
     pub input: String,
 }
 
 impl App {
     pub fn toggle_side_bar(&mut self) {
-        self.task_list = match self.task_list {
-            Open => Close,
-            Close => Open,
+        self.sidebar = match self.sidebar {
+            Opened => Closed,
+            Closed => Opened,
         }
     }
 
@@ -49,7 +49,7 @@ impl App {
         self.list_state.selected().unwrap_or_default()
     }
 
-    pub fn offset(&self) -> usize{
+    pub fn offset(&self) -> usize {
         self.list_state.offset()
     }
 }
@@ -60,8 +60,8 @@ impl Default for App {
         list_state.select(Some(0));
 
         Self {
-            task_list: TaskList::Open,
-            notebook: NoteBook::None,
+            sidebar: SideBar::Opened,
+            notebook: TextArea::None,
             input: String::new(),
             list_state,
         }
@@ -69,11 +69,11 @@ impl Default for App {
 }
 
 #[derive(PartialEq)]
-pub enum TaskList {
-    Open,
-    Close,
+pub enum SideBar {
+    Opened,
+    Closed,
 }
 
-enum NoteBook {
+pub enum TextArea {
     None,
 }

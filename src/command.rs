@@ -4,7 +4,7 @@ pub enum Command {
     Down,
     NewTask,
     DeleteTask,
-    OpenTaskList,
+    ToggleSideBar,
     Input(char),
     Delete,
 }

@@ -15,7 +15,7 @@ use ratatui::{
     layout::{Constraint, Layout, Position},
     style::{Color, Style, Stylize},
     text::Line,
-    widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
+    widgets::{Block, Borders, List, ListItem, Paragraph},
 };
 use std::{format, io, time::Duration};
 
@@ -38,10 +38,8 @@ fn main() -> io::Result<()> {
         .map(|i| Task::new(format!("Task {}", i), "Null".to_string()))
         .collect::<Vec<Task>>();
 
-
     loop {
         terminal.draw(|frame| {
-
             let [_, cut_area, _] = Layout::vertical([
                 Constraint::Length(1),
                 Constraint::Fill(1),
@@ -52,12 +50,12 @@ fn main() -> io::Result<()> {
             let [outer_area, command_line_area] =
                 Layout::vertical([Constraint::Fill(1), Constraint::Length(3)]).areas(cut_area);
 
-            let [side_bar_area, text_area] = match app.task_list {
-                app::TaskList::Open => {
+            let [side_bar_area, text_area] = match app.sidebar {
+                app::SideBar::Opened => {
                     Layout::horizontal([Constraint::Length(25), Constraint::Fill(1)])
                         .areas(outer_area)
                 }
-                app::TaskList::Close => {
+                app::SideBar::Closed => {
                     Layout::horizontal([Constraint::Length(0), Constraint::Fill(1)])
                         .areas(outer_area)
                 }
@@ -66,11 +64,10 @@ fn main() -> io::Result<()> {
             let width = side_bar_area.width.saturating_sub(2) as usize;
             let separator = "─".repeat(width);
 
-
             let items: Vec<ListItem> = tasks
                 .iter()
-                .zip(0..tasks.len())
-                .map(|(task, i)| {
+                .enumerate()
+                .map(|(i, task)| {
                     let is_selected = i == app.selected_index();
                     let prefix = if is_selected { "> " } else { "  " };
                     let text = format!("{}{}", prefix, task.title);
@@ -90,7 +87,7 @@ fn main() -> io::Result<()> {
                         Line::from(pad_bot).style(card_style),
                     ];
 
-                    if i + 1 < tasks.len() && app.offset()+9 != i  {
+                    if i + 1 < tasks.len() && app.offset() + 9 != i {
                         lines.push(Line::from(separator.clone()).red());
                     }
 
@@ -127,7 +124,7 @@ fn main() -> io::Result<()> {
                             break;
                         }
                     }
-                    Command::OpenTaskList => app.toggle_side_bar(),
+                    Command::ToggleSideBar => app.toggle_side_bar(),
                     Command::Down => app.next_task(tasks.len()),
                     Command::Up => app.previous_task(),
                     Command::Input(char) => app.input.push(char),
@@ -150,7 +147,7 @@ fn handle_event(event: Event) -> Option<Command> {
             KeyCode::Esc => Some(Command::Quit),
             KeyCode::Up => Some(Command::Up),
             KeyCode::Down => Some(Command::Down),
-            KeyCode::Tab => Some(Command::OpenTaskList),
+            KeyCode::Tab => Some(Command::ToggleSideBar),
             KeyCode::Backspace => Some(Command::Delete),
             _ => {
                 if let KeyCode::Char(c) = key.code {
@@ -166,5 +163,6 @@ fn handle_event(event: Event) -> Option<Command> {
 }
 
 fn confirm_quit(event: Event) -> bool {
-    matches!(handle_event(event), Some(Command::Quit))
+    let res = matches!(handle_event(event), Some(Command::Quit));
+    res
 }
