@@ -1,6 +1,5 @@
 use chrono::{Local, NaiveDate};
 
-#[derive(Debug)]
 pub struct Task {
     id: uuid::Uuid,
     pub title: String,
@@ -21,7 +20,6 @@ impl Task {
     }
 }
 
-#[derive(Debug)]
 pub enum TaskState {
     Done = 1,
     Undone,

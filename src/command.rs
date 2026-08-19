@@ -1,10 +1,20 @@
+use crossterm::event::KeyEvent;
+
 pub enum Command {
     Quit,
-    Up,
-    Down,
+    PreviousTask,
+    NextTask,
     NewTask,
     DeleteTask,
     ToggleSideBar,
-    Input(char),
-    Delete,
+    ToggleSettings,
+    ToggleCmd,
+    Input(KeyEvent),
+    SettingsUp,
+    SettingsDown,
+    SettingsRight,
+    SettingsLeft,
+    OpenTask,
+    Copy,
+    Paste,
 }
